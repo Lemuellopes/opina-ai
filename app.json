@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Opina-Aí",
+    "slug": "opina-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#09090F"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.opinaai.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#09090F"
+      },
+      "package": "com.opinaai.app"
+    }
+  }
+}
