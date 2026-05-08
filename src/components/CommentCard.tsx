@@ -4,6 +4,7 @@ import {
   StyleSheet, Animated, LayoutAnimation,
   Platform, UIManager,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import colors from '../constants/colors';
 import { Comment, VoteType } from '../types';
 import { timeAgo, getInitials, getAvatarColor } from '../utils/helpers';
@@ -38,7 +39,6 @@ export default function CommentCard({ comment, currentNickname, onVote, onReply 
   }
 
   function handleVote(type: VoteType) {
-    if (isOwn) return;
     pulse();
     onVote(comment.id, type);
   }
@@ -82,10 +82,13 @@ export default function CommentCard({ comment, currentNickname, onVote, onReply 
         <TouchableOpacity
           onPress={() => handleVote('like')}
           style={[styles.voteBtn, hasLiked && styles.voteBtnBlue]}
-          disabled={isOwn}
           activeOpacity={0.7}
         >
-          <Text style={styles.voteIcon}>👍</Text>
+          <Ionicons
+            name={hasLiked ? 'thumbs-up' : 'thumbs-up-outline'}
+            size={16}
+            color={hasLiked ? colors.like : colors.textSecondary}
+          />
           <Text style={[styles.voteCount, hasLiked && styles.countBlue]}>
             {comment.likes}
           </Text>
@@ -94,10 +97,13 @@ export default function CommentCard({ comment, currentNickname, onVote, onReply 
         <TouchableOpacity
           onPress={() => handleVote('dislike')}
           style={[styles.voteBtn, hasDisliked && styles.voteBtnRed]}
-          disabled={isOwn}
           activeOpacity={0.7}
         >
-          <Text style={styles.voteIcon}>👎</Text>
+          <Ionicons
+            name={hasDisliked ? 'thumbs-down' : 'thumbs-down-outline'}
+            size={16}
+            color={hasDisliked ? colors.dislike : colors.textSecondary}
+          />
           <Text style={[styles.voteCount, hasDisliked && styles.countRed]}>
             {comment.dislikes}
           </Text>
@@ -230,7 +236,6 @@ const styles = StyleSheet.create({
     borderColor: colors.dislike,
     backgroundColor: `${colors.dislike}18`,
   },
-  voteIcon: { fontSize: 14 },
   voteCount: {
     color: colors.textSecondary,
     fontSize: 13,

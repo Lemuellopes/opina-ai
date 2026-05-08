@@ -36,65 +36,99 @@ export function AppProvider({ children }: { children: ReactNode }) {
       dislikedBy: [],
       replies: [],
     };
-    const updated = [newComment, ...comments];
-    setComments(updated);
-    await saveComments(updated);
+
+    setComments((prev) => {
+      const updated = [newComment, ...prev];
+      saveComments(updated);
+      return updated;
+    });
   }
 
   async function voteComment(commentId: string, type: VoteType): Promise<void> {
-    const updated = comments.map((c) => {
-      if (c.id !== commentId) return c;
+    setComments((prev) => {
+      const updated = prev.map((c) => {
+        if (c.id !== commentId) return c;
 
-      const hasLiked = c.likedBy.includes(nickname);
-      const hasDisliked = c.dislikedBy.includes(nickname);
+        const hasLiked = c.likedBy.includes(nickname);
+        const hasDisliked = c.dislikedBy.includes(nickname);
 
-      if (type === 'like') {
-        if (hasLiked) {
-          return { ...c, likes: c.likes - 1, likedBy: c.likedBy.filter((n) => n !== nickname) };
+        if (type === 'like') {
+          if (hasLiked) {
+            return {
+              ...c,
+              likes: c.likes - 1,
+              likedBy: c.likedBy.filter((n) => n !== nickname),
+            };
+          }
+          return {
+            ...c,
+            likes: c.likes + 1,
+            likedBy: [...c.likedBy, nickname],
+            dislikes: hasDisliked ? c.dislikes - 1 : c.dislikes,
+            dislikedBy: hasDisliked
+              ? c.dislikedBy.filter((n) => n !== nickname)
+              : c.dislikedBy,
+          };
         }
+
+        if (hasDisliked) {
+          return {
+            ...c,
+            dislikes: c.dislikes - 1,
+            dislikedBy: c.dislikedBy.filter((n) => n !== nickname),
+          };
+        }
+
         return {
           ...c,
-          likes: c.likes + 1,
-          likedBy: [...c.likedBy, nickname],
-          dislikes: hasDisliked ? c.dislikes - 1 : c.dislikes,
-          dislikedBy: hasDisliked ? c.dislikedBy.filter((n) => n !== nickname) : c.dislikedBy,
+          dislikes: c.dislikes + 1,
+          dislikedBy: [...c.dislikedBy, nickname],
+          likes: hasLiked ? c.likes - 1 : c.likes,
+          likedBy: hasLiked
+            ? c.likedBy.filter((n) => n !== nickname)
+            : c.likedBy,
         };
-      }
+      });
 
-      if (hasDisliked) {
-        return { ...c, dislikes: c.dislikes - 1, dislikedBy: c.dislikedBy.filter((n) => n !== nickname) };
-      }
-      return {
-        ...c,
-        dislikes: c.dislikes + 1,
-        dislikedBy: [...c.dislikedBy, nickname],
-        likes: hasLiked ? c.likes - 1 : c.likes,
-        likedBy: hasLiked ? c.likedBy.filter((n) => n !== nickname) : c.likedBy,
-      };
+      saveComments(updated);
+      return updated;
     });
-
-    setComments(updated);
-    await saveComments(updated);
   }
 
   async function replyToComment(commentId: string, text: string): Promise<void> {
-    const updated = comments.map((c) => {
-      if (c.id !== commentId) return c;
-      return {
-        ...c,
-        replies: [
-          ...c.replies,
-          { id: generateId(), nickname, text, timestamp: new Date().toISOString() },
-        ],
-      };
+    setComments((prev) => {
+      const updated = prev.map((c) => {
+        if (c.id !== commentId) return c;
+        return {
+          ...c,
+          replies: [
+            ...c.replies,
+            {
+              id: generateId(),
+              nickname,
+              text,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        };
+      });
+
+      saveComments(updated);
+      return updated;
     });
-    setComments(updated);
-    await saveComments(updated);
   }
 
   return (
     <AppContext.Provider
-      value={{ nickname, setNickname, comments, loadComments, publishComment, voteComment, replyToComment }}
+      value={{
+        nickname,
+        setNickname,
+        comments,
+        loadComments,
+        publishComment,
+        voteComment,
+        replyToComment,
+      }}
     >
       {children}
     </AppContext.Provider>
